@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano Interativo - Treinamento Protheus Gestão de Frotas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony (Beige, Sienna, OliveDrab, Dark Gray) -->
+    <!-- Application Structure Plan: A multi-section, single-page application with a fixed sidebar for navigation. The structure is task-oriented, breaking the dense report into: 1) Overview, 2) Foundational Pillars, 3) An interactive S.O. Lifecycle Flowchart, 4) An Ecosystem/Integrations view, and 5) An Action Plan. This non-linear, exploratory structure was chosen to make the complex processes and relationships within the Protheus module more digestible and easier to understand than a linear document, facilitating proactive learning for the training session. -->
+    <!-- Visualization & Content Choices: 1. S.O. Lifecycle: Report Info -> Process Flow -> Goal: Organize/Explain -> Viz: Interactive HTML/CSS Flowchart -> Interaction: Click step to show details in a modal. Justification: Visually simplifies a complex process with progressive information disclosure. Method: Vanilla JS + Tailwind. 2. Integrations: Report Info -> System connections -> Goal: Show Relationships -> Viz: HTML/CSS Diagram -> Interaction: Hover connection to see parameters. Justification: Clarifies the ERP's ecosystem nature. Method: Vanilla JS + Tailwind. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F5F2;
+            color: #4A4A4A;
+        }
+
+        .sidebar-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .nav-link.active {
+            background-color: #A0522D;
+            color: white;
+        }
+
+        .nav-link.active span,
+        .nav-link.active .sidebar-icon {
+            color: white;
+        }
+
+        .flowchart-step {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .flowchart-step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body class="flex bg-[#F8F5F2]">
+
+    <nav id="sidebar" class="w-64 bg-[#EAE3DC] h-screen fixed top-0 left-0 p-4 transition-transform -translate-x-full md:translate-x-0 z-30">
+        <div class="flex items-center mb-8">
+            <span class="text-2xl font-bold text-[#A0522D]">Protheus GFR</span>
+        </div>
+        <ul class="space-y-2">
+            <li><a href="#visao-geral" class="nav-link flex items-center p-2 text-base font-normal text-gray-900 rounded-lg hover:bg-[#D4C4B7] active">
+                    <span class="sidebar-icon text-[#A0522D]">🏠</span><span class="ml-3">Visão Geral</span></a>
+            </li>
+            <li><a href="#pilares" class="nav-link flex items-center p-2 text-base font-normal text-gray-900 rounded-lg hover:bg-[#D4C4B7]">
+                    <span class="sidebar-icon text-[#A0522D]">🏛️</span><span class="ml-3">Pilares da Gestão</span></a>
+            </li>
+            <li><a href="#ciclo-os" class="nav-link flex items-center p-2 text-base font-normal text-gray-900 rounded-lg hover:bg-[#D4C4B7]">
+                    <span class="sidebar-icon text-[#A0522D]">🔄</span><span class="ml-3">Ciclo da O.S.</span></a>
+            </li>
+            <li><a href="#ecossistema" class="nav-link flex items-center p-2 text-base font-normal text-gray-900 rounded-lg hover:bg-[#D4C4B7]">
+                    <span class="sidebar-icon text-[#A0522D]">🌐</span><span class="ml-3">Ecossistema</span></a>
+            </li>
+            <li><a href="#plano-acao" class="nav-link flex items-center p-2 text-base font-normal text-gray-900 rounded-lg hover:bg-[#D4C4B7]">
+                    <span class="sidebar-icon text-[#A0522D]">📋</span><span class="ml-3">Plano de Ação</span></a>
+            </li>
+        </ul>
+    </nav>
+
+    <button id="menu-toggle" class="md:hidden fixed top-4 left-4 z-40 p-2 bg-[#A0522D] text-white rounded-md">
+        ☰
+    </button>
+
+    <main class="flex-1 md:ml-64 p-6 md:p-10">
+
+        <section id="visao-geral" class="min-h-screen pt-16 md:pt-0 flex flex-col justify-center">
+            <h1 class="text-4xl font-bold text-[#A0522D] mb-4">Plano de Treinamento e Otimização: SIGAGFR</h1>
+            <p class="text-lg mb-6">Esta aplicação interativa é o seu guia para a sessão de treinamento do módulo **Gestão de Frotas (SIGAGFR)**. O objetivo é duplo: primeiro, revisar e solidificar o <strong>"como fazer"</strong> de cada rotina essencial, garantindo que a operação siga as melhores práticas. Em segundo lugar, usar esse conhecimento como base para <strong>otimizar</strong> os processos, tornando o fluxo de trabalho mais eficiente e os dados mais confiáveis.</p>
+            <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-[#6B8E23]">
+                <h2 class="text-2xl font-bold mb-3">Nosso Foco: Da Execução Correta à Otimização Estratégica</h2>
+                <p>A reunião com o consultor será uma oportunidade para alinhar o uso diário do sistema com seu potencial máximo. Vamos abordar desde a execução passo a passo das rotinas até a configuração de parâmetros que podem automatizar tarefas e melhorar a qualidade das informações para a tomada de decisão.</p>
+            </div>
+        </section>
+
+        <section id="pilares" class="pt-24 md:pt-16 pb-12">
+            <h1 class="text-3xl font-bold text-[#A0522D] mb-6">Pilares da Gestão</h1>
+            <p class="text-lg mb-8">A eficiência de qualquer sistema de gestão começa na qualidade de seus dados mestres. No Módulo de Gestão de Frotas, os cadastros e a padronização são a fundação sobre a qual todos os processos são construídos.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-3">1. Cadastros Fundamentais</h2>
+                    <p class="mb-4">O domínio das rotinas de cadastro é um pré-requisito para uma operação otimizada, garantindo a confiabilidade dos dados para manutenção e análises gerenciais.</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>MNTA084 - Veículos:</strong> O pilar central. Funciona como a identidade digital de cada ativo, armazenando dados de estrutura, peças padrão, contadores e mais.</li>
+                        <li><strong>Integração com Ativo Fixo (SIGAATF):</strong> Vital para a acuracidade financeira, garantindo que o bem físico e seu registro contábil estejam em sincronia.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-3">2. Padronização para Escalabilidade</h2>
+                    <p class="mb-4">A padronização via templates é fundamental para criar planos de manutenção eficientes, consistentes e escaláveis, evitando retrabalho.</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>MNTA180 - Manutenção Padrão:</strong> Funciona como um template, definindo serviços, tarefas e insumos para uma família/modelo de veículo.</li>
+                        <li><strong>MNTA120 - Manutenção:</strong> Aplica as manutenções padrão a um veículo específico, criando seu plano individual.</li>
+                        <li class="mt-2 text-[#A0522D]"><strong>Fluxo Ideal:</strong> Padrão (MNTA180) ➔ Aplicação (MNTA120).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="ciclo-os" class="pt-24 md:pt-16 pb-12">
+            <h1 class="text-3xl font-bold text-[#A0522D] mb-6">O Ciclo de Vida da Ordem de Serviço (O.S.)</h1>
+            <p class="text-lg mb-8">A Ordem de Serviço é o coração da operação de manutenção. Compreender seu fluxo completo é essencial para o controle e a eficiência. Clique em cada etapa para ver detalhes.</p>
+            <div class="space-y-4">
+                <div class="text-center font-bold text-xl">Geração da O.S.</div>
+                <div class="flex justify-center items-center text-2xl">▼</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                    <div class="flowchart-step bg-[#6B8E23] text-white p-4 rounded-lg shadow-lg" data-modal="os-corretiva">
+                        <h3 class="font-bold">O.S. Corretiva</h3>
+                        <p class="text-sm">MNTA420</p>
+                    </div>
+                    <div class="flowchart-step bg-blue-500 text-white p-4 rounded-lg shadow-lg" data-modal="os-manual">
+                        <h3 class="font-bold">O.S. Manual (Preventiva)</h3>
+                        <p class="text-sm">MNTA410</p>
+                    </div>
+                    <div class="flowchart-step bg-gray-500 text-white p-4 rounded-lg shadow-lg" data-modal="os-automatica">
+                        <h3 class="font-bold">O.S. Automática</h3>
+                        <p class="text-sm">Via Plano (e.g., MNTA331)</p>
+                    </div>
+                </div>
+                <div class="flex justify-center items-center text-2xl">▼</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
+                    <div class="flowchart-step bg-yellow-500 text-white p-4 rounded-lg shadow-lg" data-modal="contador">
+                        <h3 class="font-bold">Atualiza Contador</h3>
+                        <p class="text-sm">MNTA830 / MNTA875</p>
+                    </div>
+                    <div class="flowchart-step bg-purple-500 text-white p-4 rounded-lg shadow-lg" data-modal="retorno-os">
+                        <h3 class="font-bold">Execução e Retorno</h3>
+                        <p class="text-sm">MNTA435</p>
+                    </div>
+                </div>
+                <div class="flex justify-center items-center text-2xl">▼</div>
+                <div class="text-center font-bold text-xl">Gestão de Exceções</div>
+                <div class="flex justify-center items-center text-2xl">▼</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
+                    <div class="flowchart-step bg-red-500 text-white p-4 rounded-lg shadow-lg" data-modal="cancelamento-os">
+                        <h3 class="font-bold">Cancelamento</h3>
+                        <p class="text-sm">MNTA260</p>
+                    </div>
+                    <div class="flowchart-step bg-orange-500 text-white p-4 rounded-lg shadow-lg" data-modal="reabertura-os">
+                        <h3 class="font-bold">Reabertura</h3>
+                        <p class="text-sm">MNTA880</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ecossistema" class="pt-24 md:pt-16 pb-12">
+            <h1 class="text-3xl font-bold text-[#A0522D] mb-6">Ecossistema e Integrações</h1>
+            <p class="text-lg mb-8">A força do Protheus está na integração entre módulos, que transforma dados operacionais em processos automatizados e consistentes. Explore as principais integrações do módulo.</p>
+
+            <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                <h2 class="text-2xl font-bold mb-4">Integrações Nativas do Módulo</h2>
+                <div id="integration-diagram" class="flex flex-col md:flex-row justify-around items-center space-y-4 md:space-y-0 md:space-x-4 p-4">
+                    <div class="border-2 border-dashed border-gray-400 p-4 rounded-lg text-center">
+                        <h3 class="font-bold">SIGAEST (Estoque)</h3>
+                        <p class="text-sm">Baixa de Peças</p>
+                    </div>
+                    <div class="text-2xl font-bold text-[#A0522D]">↔</div>
+                    <div class="bg-[#A0522D] text-white p-6 rounded-full text-center">
+                        <h3 class="font-bold">Gestão de Frotas</h3>
+                    </div>
+                    <div class="text-2xl font-bold text-[#A0522D]">↔</div>
+                    <div class="border-2 border-dashed border-gray-400 p-4 rounded-lg text-center">
+                        <h3 class="font-bold">SIGACOM (Compras)</h3>
+                        <p class="text-sm">Solicitação de Compra</p>
+                    </div>
+                </div>
+                <p id="integration-details" class="mt-4 text-center bg-gray-100 p-4 rounded-md">Passe o mouse sobre os módulos para ver os parâmetros chave.</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold mb-4">Análise Gerencial com Relatórios Nativos</h2>
+                <p class="mb-4">A capacidade de tomar decisões informadas depende da qualidade dos dados inseridos nas rotinas operacionais. O foco deve ser na exploração dos relatórios padrão do Protheus que fornecem a base para qualquer análise de custos e performance.</p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>Custos por Veículo (MNTR840):</strong> Essencial para entender o custo total de propriedade de cada ativo.</li>
+                    <li><strong>Histórico de O.S. (MNTR675):</strong> Permite analisar o volume e o tipo de manutenção por veículo ou período.</li>
+                    <li><strong>Rendimento de Combustível (MNTR935):</strong> Crucial para monitorar a eficiência e identificar desvios no consumo.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="plano-acao" class="pt-24 md:pt-16 pb-12">
+            <h1 class="text-3xl font-bold text-[#A0522D] mb-6">Plano de Ação para a Reunião</h1>
+            <div class="space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold mb-3 border-b-2 border-[#A0522D] pb-2">1. Checklist de Preparação (Pré-Reunião)</h2>
+                    <ul class="list-disc list-inside space-y-2 mt-4">
+                        <li><strong>Levantar Uso de Exceções:</strong> Quantificar o uso de `MNTA260` (Cancelamento) e `MNTA880` (Reabertura) nos últimos 6 meses.</li>
+                        <li><strong>Selecionar Estudos de Caso:</strong> Escolher 3-5 exemplos reais de O.S. complexas para discussão prática.</li>
+                        <li><strong>Listar Pontos de Dor:</strong> Identificar os 3-5 maiores gargalos do processo atual.</li>
+                        <li><strong>Definir Metas de Otimização:</strong> Estabelecer 2-3 processos específicos a serem melhorados (ex: "Reduzir reabertura de O.S.").</li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold mb-3 border-b-2 border-[#A0522D] pb-2">2. Proposta de Agenda (8 horas)</h2>
+                    <ul class="list-decimal list-inside space-y-2 mt-4">
+                        <li><strong>Alinhamento Estratégico (1h):</strong> Apresentação, objetivos e diagnóstico do fluxo atual no SIGAGFR.</li>
+                        <li><strong>Fundamentos e Dados (2h):</strong> Workshop sobre cadastros (`MNTA084`) e padronização (`MNTA180`/`MNTA120`).</li>
+                        <li><strong>Ciclo da O.S. na Prática (3h):</strong> Workshop prático com estudos de caso, focando em todo o ciclo e exceções.</li>
+                        <li><strong>Integrações e Análise (2h):</strong> Demonstração de integrações e exploração dos relatórios nativos (`MNTR*`).</li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold mb-3 border-b-2 border-[#A0522D] pb-2">3. Acompanhamento (Pós-Reunião)</h2>
+                    <ul class="list-disc list-inside space-y-2 mt-4">
+                        <li><strong>Documentar Recomendações:</strong> Designar um responsável para registrar todas as dicas e configurações sugeridas.</li>
+                        <li><strong>Criar Plano de Ação Interno:</strong> Traduzir as recomendações em tarefas com responsáveis e prazos.</li>
+                        <li><strong>Agendar Follow-up:</strong> Considerar uma chamada de acompanhamento com o consultor após 30-45 dias para tirar dúvidas.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="modal" class="modal fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="modal-title" class="text-2xl font-bold text-[#A0522D]"></h2>
+                    <button id="modal-close" class="text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
+                </div>
+                <div id="modal-content" class="prose max-w-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalData = {
+                'os-corretiva': {
+                    title: 'MNTA420 - O.S. Corretiva',
+                    content: `
+                <p><strong>Objetivo:</strong> Registrar manutenções emergenciais e não planejadas que exigem atendimento prioritário.</p>
+                <p><strong>Gatilho Principal:</strong> Falha inesperada de um componente do veículo.</p>
+                <p><strong>Ponto Crítico:</strong> Esta rotina deve ser usada <strong>exclusivamente</strong> para eventos de quebra. Usá-la para manutenções preventivas distorce os relatórios gerenciais, como o de Custo por Bem (MNTR840). O sistema aloca estas O.S. ao plano "000000" para segregar a análise de falhas.</p>
+                <p><strong>Discussão com Consultor:</strong> Validar se a equipe respeita a distinção entre corretiva e preventiva manual. Discutir o impacto nos indicadores gerenciais.</p>
+            `
+                },
+                'os-manual': {
+                    title: 'MNTA410 - O.S. Manual (Preventiva)',
+                    content: `
+                <p><strong>Objetivo:</strong> Criar uma O.S. <em>preventiva</em> de forma avulsa, fora do cronograma gerado pelo plano automático.</p>
+                <p><strong>Gatilho Principal:</strong> Necessidade de antecipar ou realizar uma manutenção preventiva fora do ciclo.</p>
+                <p><strong>Ponto Crítico:</strong> O uso excessivo desta rotina pode indicar falhas no planejamento automático. Se a geração automática de planos (e.g., MNTA331) não está sendo usada, a operação é reativa, não proativa. O sistema aloca estas O.S. ao plano "000001".</p>
+                <p><strong>Discussão com Consultor:</strong> Avaliar se a empresa está utilizando o planejamento automático de manutenção ou se depende excessivamente da criação manual.</p>
+            `
+                },
+                'os-automatica': {
+                    title: 'Geração Automática de O.S.',
+                    content: `
+                <p><strong>Objetivo:</strong> Gerar Ordens de Serviço preventivas de forma proativa, com base nos planos de manutenção cadastrados.</p>
+                <p><strong>Gatilho Principal:</strong> O sistema detecta que um veículo atingiu um gatilho de contador (e.g., quilometragem) ou data definido no seu plano de manutenção.</p>
+                <p><strong>Ponto Crítico:</strong> Este é o cenário ideal para a manutenção preventiva. A ausência desta rotina no fluxo da empresa é um forte indicador de oportunidade de otimização, movendo a operação de um modelo reativo para um proativo.</p>
+                <p><strong>Discussão com Consultor:</strong> Explorar como implementar ou otimizar o uso da geração automática de planos de manutenção (e.g., rotina MNTA331).</p>
+            `
+                },
+                'contador': {
+                    title: 'MNTA830 / MNTA875 - Gestão de Contadores',
+                    content: `
+                <p><strong>Objetivo:</strong> Registrar (MNTA830) e ajustar (MNTA875) as medições atuais dos veículos (quilometragem, horas de uso).</p>
+                <p><strong>Gatilho Principal:</strong> Leitura periódica do hodômetro/horímetro do veículo.</p>
+                <p><strong>Ponto Crítico:</strong> A precisão e a pontualidade na atualização dos contadores são vitais para a eficácia do planejamento preventivo. Atrasos ou erros podem levar à execução tardia de manutenções, aumentando o risco de falhas.</p>
+                <p><strong>Discussão com Consultor:</strong> Explorar possibilidades de automação via integração com sistemas de telemetria e o uso de pontos de entrada para validações customizadas (e.g., impedir registro de KM inferior ao anterior).</p>
+            `
+                },
+                'retorno-os': {
+                    title: 'MNTA435 - Retorno de O.S.',
+                    content: `
+                <p><strong>Objetivo:</strong> Apontar a execução dos serviços, o consumo de insumos (peças, mão de obra) e finalizar a O.S.</p>
+                <p><strong>Gatilho Principal:</strong> Conclusão dos trabalhos de manutenção no veículo.</p>
+                <p><strong>Ponto Crítico:</strong> Esta é a etapa onde a operação se transforma em dados financeiros. A precisão no reporte de consumo de peças e horas é fundamental para a correta apuração de custos por veículo.</p>
+                <p><strong>Discussão com Consultor:</strong> Validar o fluxo de integração com Estoque (baixa de material) e a importância de manter o sistema atualizado para evitar bugs (e.g., ticket DNG-23472).</p>
+            `
+                },
+                'cancelamento-os': {
+                    title: 'MNTA260 - Cancelamento de O.S.',
+                    content: `
+                <p><strong>Objetivo:</strong> Cancelar em lote Ordens de Serviço que foram criadas mas não serão executadas.</p>
+                <p><strong>Ponto Crítico:</strong> O uso frequente desta rotina pode ser um sintoma de problemas no planejamento ou na comunicação da disponibilidade dos veículos. É uma rotina de exceção, não de processo padrão.</p>
+                <p><strong>Discussão com Consultor:</strong> Analisar as causas raiz que levam ao cancelamento de O.S. e como o planejamento pode ser aprimorado para reduzir essa necessidade.</p>
+            `
+                },
+                'reabertura-os': {
+                    title: 'MNTA880 - Reabertura de O.S.',
+                    content: `
+                <p><strong>Objetivo:</strong> Reverter o status de uma O.S. "Finalizada" para "Ativa" para permitir correções no apontamento.</p>
+                <p><strong>Ponto Crítico:</strong> Esta é uma rotina de alta criticidade. Seu uso frequente é um sintoma claro de problemas no processo de retorno (MNTA435), como falta de treinamento ou conferência. Possui regras de negócio restritivas.</p>
+                <p><strong>Discussão com Consultor:</strong> O objetivo deve ser aprimorar o processo de retorno para minimizar a necessidade de reaberturas.</p>
+            `
+                }
+            };
+
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const modalClose = document.getElementById('modal-close');
+
+            document.querySelectorAll('.flowchart-step').forEach(step => {
+                step.addEventListener('click', () => {
+                    const modalId = step.dataset.modal;
+                    const data = modalData[modalId];
+                    if (data) {
+                        modalTitle.textContent = data.title;
+                        modalContent.innerHTML = data.content;
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    }
+                });
+            });
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            const integrationDetails = document.getElementById('integration-details');
+            const integrationDiagram = document.getElementById('integration-diagram');
+            const integrationData = {
+                'SIGAEST (Estoque)': '<strong>Parâmetro Chave: MV_NGMNTES</strong>. Ativa a integração para baixa automática de peças no estoque ao finalizar uma O.S.',
+                'SIGACOM (Compras)': '<strong>Parâmetro Chave: MV_NGMNTCM</strong>. Ativa a geração automática de Solicitações de Compra para peças sem estoque ou serviços de terceiros.'
+            };
+
+            integrationDiagram.addEventListener('mouseover', (e) => {
+                const target = e.target.closest('div');
+                const text = target.querySelector('h3')?.textContent;
+                if (text && integrationData[text]) {
+                    integrationDetails.innerHTML = integrationData[text];
+                }
+            });
+
+            integrationDiagram.addEventListener('mouseout', () => {
+                integrationDetails.innerHTML = 'Passe o mouse sobre os módulos para ver os parâmetros chave.';
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+            const menuToggle = document.getElementById('menu-toggle');
+            const sidebar = document.getElementById('sidebar');
+
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
